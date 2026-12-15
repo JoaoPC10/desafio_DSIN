@@ -17,6 +17,9 @@ public interface AgendamentoRepository extends JpaRepository<AgendamentoEntity, 
     List<AgendamentoEntity> findByDataHoraAgendamentoBetween(
             LocalDateTime dataHoraInicial, LocalDateTime dataHoraFinal);
 
+    List<AgendamentoEntity> findByDataHoraAgendamentoBetweenAndUsuarioId(
+            LocalDateTime dataHoraInicial, LocalDateTime dataHoraFinal, Long usuarioId);
+
     List<AgendamentoEntity> findByDataHoraAgendamentoAndCliente(
             LocalDateTime dataHoraAgendamento, String cliente);
 

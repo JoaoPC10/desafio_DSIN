@@ -1,6 +1,10 @@
 package com.cabeleleila.agendamento.services;
 
+import com.cabeleleila.agendamento.controller.dto.AgendamentoRequest;
+import com.cabeleleila.agendamento.controller.dto.AgendamentoResponse;
 import com.cabeleleila.agendamento.infrastructure.entity.AgendamentoEntity;
+import com.cabeleleila.agendamento.infrastructure.entity.Role;
+import com.cabeleleila.agendamento.infrastructure.entity.UsuarioEntity;
 import com.cabeleleila.agendamento.infrastructure.repository.AgendamentoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -24,10 +28,13 @@ public class AgendamentoService {
     private final AgendamentoRepository agendamentoRepository;
 
     @Transactional
-    public AgendamentoEntity salvarAgendamento(AgendamentoEntity agendamento) {
-        LocalDateTime inicio = agendamento.getDataHoraAgendamento();
-        validarDados(agendamento);
+    public AgendamentoResponse salvarAgendamento(AgendamentoRequest dto, UsuarioEntity usuarioLogado) {
+        String nomeCliente = resolverNomeCliente(dto.cliente(), usuarioLogado);
+        String telefoneCliente = resolverTelefoneCliente(dto.telefoneCliente(), usuarioLogado);
 
+        validarDados(dto.servico(), dto.dataHoraAgendamento(), nomeCliente);
+
+        LocalDateTime inicio = dto.dataHoraAgendamento();
         if (inicio.isBefore(agora())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Não é possível agendar no passado");
         }
@@ -35,19 +42,33 @@ public class AgendamentoService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Horário já preenchido");
         }
 
-        agendamento.setId(null);
-        agendamento.setDataInsercao(agora().truncatedTo(ChronoUnit.MINUTES));
-        return agendamentoRepository.save(agendamento);
+        AgendamentoEntity novo = new AgendamentoEntity();
+        novo.setServico(dto.servico().trim());
+        novo.setDataHoraAgendamento(inicio);
+        novo.setCliente(nomeCliente.trim());
+        novo.setTelefoneCliente(telefoneCliente);
+        novo.setDataInsercao(agora().truncatedTo(ChronoUnit.MINUTES));
+        novo.setUsuario(usuarioLogado);
+
+        AgendamentoEntity salvo = agendamentoRepository.save(novo);
+        return AgendamentoResponse.fromEntity(salvo);
     }
 
     @Transactional
-    public AgendamentoEntity alterarAgendamento(Long id, AgendamentoEntity dados) {
+    public AgendamentoResponse alterarAgendamento(Long id, AgendamentoRequest dto, UsuarioEntity usuarioLogado) {
         AgendamentoEntity existente = buscarPorId(id);
 
-        validarPrazoAlteracao(existente);
-        validarDados(dados);
+        validarPermissao(existente, usuarioLogado);
+        if (usuarioLogado.getRole() != Role.ADMIN) {
+            validarPrazoAlteracao(existente);
+        }
 
-        LocalDateTime novoHorario = dados.getDataHoraAgendamento();
+        String nomeCliente = resolverNomeCliente(dto.cliente(), usuarioLogado);
+        String telefoneCliente = resolverTelefoneCliente(dto.telefoneCliente(), usuarioLogado);
+
+        validarDados(dto.servico(), dto.dataHoraAgendamento(), nomeCliente);
+
+        LocalDateTime novoHorario = dto.dataHoraAgendamento();
         if (novoHorario.isBefore(agora())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Não é possível agendar no passado");
         }
@@ -55,39 +76,77 @@ public class AgendamentoService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Horário já preenchido");
         }
 
-        existente.setServico(dados.getServico());
-        existente.setCliente(dados.getCliente());
-        existente.setTelefoneCliente(dados.getTelefoneCliente());
+        existente.setServico(dto.servico().trim());
+        existente.setCliente(nomeCliente.trim());
+        existente.setTelefoneCliente(telefoneCliente);
         existente.setDataHoraAgendamento(novoHorario);
-        return agendamentoRepository.save(existente);
+
+        AgendamentoEntity atualizado = agendamentoRepository.save(existente);
+        return AgendamentoResponse.fromEntity(atualizado);
     }
 
     @Transactional
-    public void deletarAgendamento(Long id) {
+    public void deletarAgendamento(Long id, UsuarioEntity usuarioLogado) {
         AgendamentoEntity existente = buscarPorId(id);
-        validarPrazoAlteracao(existente);
+
+        validarPermissao(existente, usuarioLogado);
+        if (usuarioLogado.getRole() != Role.ADMIN) {
+            validarPrazoAlteracao(existente);
+        }
+
         agendamentoRepository.delete(existente);
     }
 
-    public List<AgendamentoEntity> buscarAgendamentosDia(LocalDate data) {
-        return agendamentoRepository.findByDataHoraAgendamentoBetween(
-                data.atStartOfDay(), data.atTime(23, 59, 59));
+    public List<AgendamentoResponse> buscarAgendamentosDia(LocalDate data, UsuarioEntity usuarioLogado) {
+        LocalDateTime inicio = data.atStartOfDay();
+        LocalDateTime fim = data.atTime(23, 59, 59);
+
+        List<AgendamentoEntity> agendamentos = (usuarioLogado.getRole() == Role.ADMIN)
+                ? agendamentoRepository.findByDataHoraAgendamentoBetween(inicio, fim)
+                : agendamentoRepository.findByDataHoraAgendamentoBetweenAndUsuarioId(inicio, fim, usuarioLogado.getId());
+
+        return agendamentos.stream()
+                .map(AgendamentoResponse::fromEntity)
+                .toList();
     }
 
     // ---------- auxiliares ----------
+
+    private String resolverNomeCliente(String nomeInformado, UsuarioEntity usuarioLogado) {
+        if (usuarioLogado.getRole() == Role.CLIENTE && (nomeInformado == null || nomeInformado.isBlank())) {
+            return usuarioLogado.getNome();
+        }
+        return nomeInformado;
+    }
+
+    private String resolverTelefoneCliente(String telefoneInformado, UsuarioEntity usuarioLogado) {
+        if (usuarioLogado.getRole() == Role.CLIENTE && (telefoneInformado == null || telefoneInformado.isBlank())) {
+            return usuarioLogado.getTelefone();
+        }
+        return telefoneInformado;
+    }
+
+    private void validarPermissao(AgendamentoEntity agendamento, UsuarioEntity usuarioLogado) {
+        boolean isAdmin = usuarioLogado.getRole() == Role.ADMIN;
+        boolean isDono = agendamento.getUsuario().getId().equals(usuarioLogado.getId());
+
+        if (!isAdmin && !isDono) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Você não tem permissão para alterar ou excluir este agendamento.");
+        }
+    }
 
     private AgendamentoEntity buscarPorId(Long id) {
         return agendamentoRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Agendamento não encontrado"));
     }
 
-    private void validarDados(AgendamentoEntity a) {
-        if (a.getDataHoraAgendamento() == null || a.getServico() == null
-                || a.getCliente() == null || a.getCliente().isBlank()) {
+    private void validarDados(String servico, LocalDateTime dataHora, String cliente) {
+        if (dataHora == null || servico == null || servico.isBlank()
+                || cliente == null || cliente.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Cliente, serviço e data/hora são obrigatórios");
         }
-        a.setCliente(a.getCliente().trim());
     }
 
     private void validarPrazoAlteracao(AgendamentoEntity agendamento) {
