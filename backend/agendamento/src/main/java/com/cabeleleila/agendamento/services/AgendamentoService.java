@@ -11,6 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
@@ -34,7 +35,8 @@ public class AgendamentoService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Horário já preenchido");
         }
 
-        agendamento.setId(null); // garante que é criação, nunca sobrescrita
+        agendamento.setId(null);
+        agendamento.setDataInsercao(agora().truncatedTo(ChronoUnit.MINUTES));
         return agendamentoRepository.save(agendamento);
     }
 
