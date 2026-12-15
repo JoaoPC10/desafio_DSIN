@@ -22,7 +22,6 @@ public class AgendamentoEntity {
     private Long id;
 
     private String servico;
-    private String profissional;
     private LocalDateTime dataHoraAgendamento;
     private String cliente;
     private String telefoneCliente;
