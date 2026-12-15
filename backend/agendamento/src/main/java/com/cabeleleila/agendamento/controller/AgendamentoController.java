@@ -3,11 +3,11 @@ package com.cabeleleila.agendamento.controller;
 import com.cabeleleila.agendamento.infrastructure.entity.AgendamentoEntity;
 import com.cabeleleila.agendamento.services.AgendamentoService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 
 @RequiredArgsConstructor
@@ -18,12 +18,12 @@ public class AgendamentoController {
 
     @PostMapping
     public ResponseEntity<AgendamentoEntity> salvarAgendamento(@RequestBody AgendamentoEntity agendamento){
-        return ResponseEntity.ok().body(agendamentoService.salvarAgendamento(agendamento));
+        return ResponseEntity.status(HttpStatus.CREATED).body(agendamentoService.salvarAgendamento(agendamento));
     }
 
     @DeleteMapping
-    public ResponseEntity<Void> deleteAgendamento(@RequestParam LocalDateTime dataHoraAgendamento, @RequestParam String cliente){
-    agendamentoService.deletarAgendamento(dataHoraAgendamento, cliente);
+    public ResponseEntity<Void> deleteAgendamento(@RequestParam Long id){
+    agendamentoService.deletarAgendamento(id);
         return ResponseEntity.noContent().build();
     }
 
@@ -33,7 +33,7 @@ public class AgendamentoController {
     }
 
     @PutMapping
-    public ResponseEntity<AgendamentoEntity> alterarAgendamentos(@RequestBody AgendamentoEntity agendamento, @RequestParam LocalDateTime dataHoraAgendamento, @RequestParam String cliente){
-        return ResponseEntity.accepted().body(agendamentoService.alterarAgendamento(agendamento, cliente, dataHoraAgendamento));
+    public ResponseEntity<AgendamentoEntity> alterarAgendamentos(@RequestBody AgendamentoEntity agendamento, @RequestParam Long id){
+        return ResponseEntity.ok().body(agendamentoService.alterarAgendamento(id, agendamento));
     }
 }
