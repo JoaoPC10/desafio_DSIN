@@ -93,4 +93,13 @@ Após a compilação, o frontend estará disponível, por padrão, no endereço:
 * O banco de dados H2 é executado em memória, portanto, os dados armazenados são perdidos quando a aplicação backend é encerrada.  
 * Certifique-se de que as configurações de comunicação entre o frontend e o backend estejam apontando para o endereço e a porta corretos da API.  
 * Caso ocorram erros durante a instalação das dependências, verifique as versões do Node.js e do Java instaladas.
+  
+## Fotos
 
+
+
+
+## Credenciais
+O sistema conta com um único Administrador, a Leila, cujas credenciais são:
+- login: admin@cabeleleila.com
+- senha> admin123
