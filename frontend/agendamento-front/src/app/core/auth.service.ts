@@ -36,7 +36,7 @@ export class AuthService {
     );
   }
 
-  /** Cadastra e já entra com as mesmas credenciais. */
+  
   registrar(dados: RegisterRequest): Observable<AuthResponse> {
     return this.http
       .post<void>(`${API_URL}/auth/register`, dados)

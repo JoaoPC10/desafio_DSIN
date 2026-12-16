@@ -1,0 +1,20 @@
+<div class="shell">
+  <aside class="lateral">
+    <h1>Cabeleleila</h1>
+
+    <nav aria-label="Principal">
+      <a routerLink="/agendamento/novo" routerLinkActive="ativo">Novo agendamento</a>
+      <a routerLink="/agendamentos" routerLinkActive="ativo">
+        {{ auth.role() === 'ADMIN' ? 'Todos os agendamentos' : 'Meus agendamentos' }}
+      </a>
+    </nav>
+
+    <div class="perfil">
+      <span class="nome">{{ auth.nome() }}</span>
+      @if (auth.role() === 'ADMIN') { <span class="selo-admin">Administrador</span> }
+      <button type="button" class="sair" (click)="auth.sair()">Sair</button>
+    </div>
+  </aside>
+
+  <main class="conteudo"><router-outlet /></main>
+</div>

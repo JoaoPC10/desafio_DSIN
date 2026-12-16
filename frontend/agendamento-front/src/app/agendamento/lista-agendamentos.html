@@ -1,0 +1,82 @@
+<h2>{{ admin() ? 'Todos os agendamentos' : 'Meus agendamentos' }}</h2>
+
+    <div class="mes-nav">
+      <button type="button" class="btn sec mini" (click)="mudarMes(-1)" aria-label="Mês anterior">‹</button>
+      <strong class="mes">{{ rotuloMes() }}</strong>
+      <button type="button" class="btn sec mini" (click)="mudarMes(1)" aria-label="Próximo mês">›</button>
+    </div>
+
+    @if (carregando()) { <p class="nota">Carregando…</p> }
+    @if (erro()) { <p class="alerta" role="alert">{{ erro() }}</p> }
+    @if (mensagem()) { <p class="alerta ok" role="status">{{ mensagem() }}</p> }
+    @if (!carregando() && !erro() && !itens().length) { <p class="nota">Nenhum agendamento neste mês.</p> }
+
+    <ul class="lista">
+      @for (a of itens(); track a.id) {
+        <li class="item">
+          <div class="resumo">
+            <div class="info">
+              <strong>{{ a.dataHoraAgendamento | date: 'dd/MM/yyyy HH:mm' }}</strong>
+              <span class="serv">{{ nome(a.servico) }}@if (admin()) { · {{ a.cliente }} }</span>
+            </div>
+            <span class="selo" [class.feito]="concluido(a)">{{ concluido(a) ? 'Concluído' : 'Agendado' }}</span>
+            <div class="botoes">
+              <button type="button" class="btn sec mini" [attr.aria-expanded]="abertoId() === a.id" (click)="alternar(a.id)">
+                {{ abertoId() === a.id ? 'Ocultar' : 'Detalhes' }}
+              </button>
+              @if (pode(a)) {
+                <button type="button" class="btn sec mini" (click)="iniciarEdicao(a)">Alterar</button>
+              }
+              @if (admin()) {
+                <button type="button" class="btn perigo mini" (click)="excluir(a)">Excluir</button>
+              }
+            </div>
+          </div>
+
+          @if (abertoId() === a.id) {
+            <div class="detalhes">
+              @if (editandoId() === a.id) {
+                <form [formGroup]="form" (ngSubmit)="salvar(a)" novalidate>
+                  @if (admin()) {
+                    <label [for]="'cliente-' + a.id">Cliente</label>
+                    <input [id]="'cliente-' + a.id" formControlName="cliente" />
+                    @if (invalido('cliente')) { <small class="erro">Informe o cliente.</small> }
+                  }
+                  <label [for]="'servico-' + a.id">Serviço</label>
+                  <select [id]="'servico-' + a.id" formControlName="servico">
+                    @for (s of servicos; track s.valor) { <option [value]="s.valor">{{ s.nome }}</option> }
+                  </select>
+
+                  <label [for]="'dh-' + a.id">Dia e horário</label>
+                  <input [id]="'dh-' + a.id" type="datetime-local" formControlName="dataHora" />
+                  @if (invalido('dataHora')) { <small class="erro">Informe o dia e o horário.</small> }
+
+                  <label [for]="'tel-' + a.id">Telefone</label>
+                  <input [id]="'tel-' + a.id" type="tel" formControlName="telefone" />
+                  @if (invalido('telefone')) { <small class="erro">Informe o telefone com DDD.</small> }
+
+                  @if (erroEdicao()) { <p class="alerta" role="alert">{{ erroEdicao() }}</p> }
+
+                  <div class="acoes-form">
+                    <button class="btn" type="submit" [disabled]="salvando()">{{ salvando() ? 'Salvando…' : 'Salvar' }}</button>
+                    <button class="btn sec" type="button" (click)="cancelarEdicao()">Cancelar</button>
+                  </div>
+                </form>
+              } @else {
+                <dl>
+                  <dt>Nº</dt><dd>{{ a.id }}</dd>
+                  <dt>Cliente</dt><dd>{{ a.cliente }}</dd>
+                  <dt>Telefone</dt><dd>{{ a.telefoneCliente }}</dd>
+                  <dt>Serviço</dt><dd>{{ nome(a.servico) }}</dd>
+                  <dt>Atendimento</dt><dd>{{ a.dataHoraAgendamento | date: 'dd/MM/yyyy HH:mm' }}</dd>
+                  <dt>Registrado em</dt><dd>{{ a.dataInsercao | date: 'dd/MM/yyyy HH:mm' }}</dd>
+                </dl>
+                @if (!pode(a)) {
+                  <p class="nota">Alterações só são permitidas até 2 dias antes do atendimento. Para remarcar, ligue para o salão.</p>
+                }
+              }
+            </div>
+          }
+        </li>
+      }
+    </ul>

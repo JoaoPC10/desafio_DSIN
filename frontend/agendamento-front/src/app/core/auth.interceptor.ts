@@ -17,7 +17,6 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(requisicao).pipe(
     catchError((e: HttpErrorResponse) => {
-      // token expirado ou inválido: volta para o login
       if (e.status === 401 && paraApi && !rotaAuth) auth.sair();
       return throwError(() => e);
     }),

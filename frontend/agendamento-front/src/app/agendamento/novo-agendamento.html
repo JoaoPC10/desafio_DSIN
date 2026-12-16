@@ -1,0 +1,49 @@
+<section class="painel">
+  <h2>Novo agendamento</h2>
+  <p class="nota">
+    Você pode alterar ou cancelar até 2 dias antes do atendimento. Depois disso, é preciso
+    ligar para o salão.
+  </p>
+
+  <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+    @if (admin()) {
+      <label for="cliente">Cliente</label>
+      <input id="cliente" formControlName="cliente" />
+      @if (invalido('cliente')) { <small class="erro">Informe o nome do cliente.</small> }
+    }
+
+    <label for="servico">Serviço</label>
+    <select id="servico" formControlName="servico">
+      <option value="" disabled>Escolha um serviço</option>
+      @for (s of servicos; track s.valor) { <option [value]="s.valor">{{ s.nome }}</option> }
+    </select>
+    @if (invalido('servico')) { <small class="erro">Escolha um serviço.</small> }
+
+    <label for="dataHora">Dia e horário</label>
+    <input id="dataHora" type="datetime-local" formControlName="dataHora" />
+    @if (invalido('dataHora')) { <small class="erro">Informe o dia e o horário.</small> }
+
+    @if (mostrarAviso()) {
+      <div class="aviso" role="alert">
+        <strong>Você já tem agendamento neste mês.</strong>
+        <p>Para facilitar, que tal marcar no mesmo dia? Escolha uma das datas abaixo:</p>
+        <div class="aviso-dias">
+          @for (d of diasNoMes(); track d) {
+            <button type="button" class="btn sec mini" (click)="usarDia(d)">{{ d | date: 'dd/MM/yyyy' }}</button>
+          }
+        </div>
+      </div>
+    }
+
+    <label for="telefone">Telefone para contato</label>
+    <input id="telefone" type="tel" formControlName="telefone" placeholder="(61) 99999-9999" />
+    @if (invalido('telefone')) { <small class="erro">Informe o telefone com DDD.</small> }
+
+    @if (erro()) { <p class="alerta" role="alert">{{ erro() }}</p> }
+    @if (sucesso()) { <p class="alerta ok" role="status">{{ sucesso() }}</p> }
+
+    <button class="btn" type="submit" [disabled]="carregando()">
+      {{ carregando() ? 'Agendando…' : 'Agendar' }}
+    </button>
+  </form>
+</section>

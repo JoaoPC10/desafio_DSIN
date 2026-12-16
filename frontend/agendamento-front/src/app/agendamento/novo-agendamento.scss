@@ -1,0 +1,24 @@
+@use '../shared/tema' as *;
+
+:host { @include texto; display: block; }
+
+@include base;
+@include campos;
+@include botoes;
+@include alertas;
+
+.painel {
+  max-width: 560px; padding: 24px;
+  background: $papel; border: 1px solid $linha; border-radius: $raio;
+  h2 { margin: 0 0 20px; font-family: $serifa; font-weight: 700; font-size: 1.6rem; line-height: 1.2; color: $ameixa; }
+}
+
+.nota { margin: -8px 0 8px; font-size: .9rem; color: $suave; }
+
+
+.aviso {
+  margin-top: 16px; padding: 12px 14px;
+  background: #fbeef3; border-left: 4px solid $rosa; border-radius: $raio;
+  p { margin: 6px 0 10px; font-size: .92rem; }
+}
+.aviso-dias { display: flex; flex-wrap: wrap; gap: 6px; }

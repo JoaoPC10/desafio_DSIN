@@ -1,0 +1,9 @@
+@use '../shared/tema' as *;
+
+:host { @include pagina; }
+
+@include base;
+@include layout-auth;
+@include campos;
+@include botoes;
+@include alertas;
