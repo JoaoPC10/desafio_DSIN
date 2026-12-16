@@ -80,7 +80,7 @@ npm install
 **Passo 3:** inicie o servidor de desenvolvimento:
 
 ```bash
-npx ng serve
+ng serve
 ```
 
 Após a compilação, o frontend estará disponível, por padrão, no endereço: <http://localhost:4200>
