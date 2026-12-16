@@ -158,7 +158,7 @@ A administradora visualiza os agendamentos de todos os clientes, pode alterá-lo
 
 ### Vídeo de demonstração
 
-[Assistir ao vídeo de utilização do sistema](fotos/UtilizacaoDoSistema.mp4)
+[Assistir ao vídeo de utilização do sistema](https://drive.google.com/file/d/1kzccNoauKvyxNLOt1iZJkCUqHy6JQUIi/view?usp=sharing)
 
 ## Credenciais
 
