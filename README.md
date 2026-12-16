@@ -140,7 +140,7 @@ Exibe as informações completas de um agendamento (número, cliente, telefone, 
 
 ![Aviso de alteração não permitida](fotos/TelaNaoAlterar.png)
 
-Alterações só são permitidas até 2 dias antes do atendimento. Depois desse prazo, o sistema avisa que é necessário ligar para o salão para remarcar.
+Alterações só são permitidas até 2 dias antes do atendimento. Depois desse prazo, é necessário ligar para o salão para remarcar.
 
 ### Visão da administradora
 
