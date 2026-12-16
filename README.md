@@ -11,6 +11,7 @@ O projeto foi desenvolvido utilizando as seguintes tecnologias:
 * **Banco de dados:** H2 Database, utilizando armazenamento em memória.
 * **Gerenciamento de dependências do backend:** Maven.
 * **Gerenciamento de dependências do frontend:** NPM.
+* **Arquitetura**: em camadas
 
 ## Como executar o projeto localmente
 
